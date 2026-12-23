@@ -2,6 +2,8 @@ use winit::event_loop::{ControlFlow, EventLoop};
 use crate::app::App;
 
 pub mod app;
+pub mod vec3;
+pub mod color;
 
 fn main() {
     let Ok(mut event_loop) = EventLoop::new() else { return };

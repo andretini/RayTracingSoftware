@@ -6,6 +6,7 @@ use winit::event::{KeyEvent, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, EventLoop, OwnedDisplayHandle};
 use winit::keyboard::{Key, KeyCode, NamedKey, PhysicalKey};
 use winit::window::{Window, WindowAttributes, WindowId};
+use crate::color::Color;
 
 pub struct State {
     window: Arc<Window>,
@@ -73,15 +74,13 @@ impl ApplicationHandler for App {
                         for x in 0..width {
                             let index = y * width + x;
 
-                            let r = x as f64 / (width as f64 - 1.0);
-                            let g = y as f64 / (height as f64 - 1.0);
-                            let b = 0.0;
+                            let pixel_color = Color::new(
+                                x as f64 / (width as f64 - 1.0),
+                                y as f64 / (height as f64 - 1.0),
+                                0.0
+                            );
 
-                            let red = (r * 255.999) as u32;
-                            let green = (g * 255.99) as u32;
-                            let blue = (b * 255.99) as u32;
-
-                            buffer[index as usize] = blue | (green << 8) | (red << 16);
+                            buffer[index as usize] = pixel_color.write_color();
                         }
                     }
 
