@@ -1,0 +1,12 @@
+use winit::event_loop::{ControlFlow, EventLoop};
+use crate::app::App;
+
+pub mod app;
+
+fn main() {
+    let Ok(mut event_loop) = EventLoop::new() else { return };
+    event_loop.set_control_flow(ControlFlow::Poll);
+
+    let mut app = App::new();
+    event_loop.run_app(&mut app).expect("failed to run app");
+}
