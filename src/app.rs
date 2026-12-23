@@ -20,8 +20,7 @@ impl State {
                 .expect("Failed to create window"),
         );
 
-        let context =
-            Context::new(event_loop.owned_display_handle()).expect("Failed to create context");
+        let context = Context::new(event_loop.owned_display_handle()).expect("Failed to create context");
         let surface = Surface::new(&context, window.clone()).expect("Failed to create surface");
 
         State { window, surface }
@@ -66,15 +65,27 @@ impl ApplicationHandler for App {
             }
             WindowEvent::RedrawRequested => {
                 if let Ok(mut buffer) = state.surface.buffer_mut() {
-                    for index in 0..(buffer.width().get() * buffer.height().get()) {
-                        let y = index / buffer.width().get();
-                        let x = index % buffer.width().get();
-                        let red = x % 255;
-                        let green = y % 255;
-                        let blue = (x * y) % 255;
+                    let width = buffer.width().get();
+                    let height = buffer.height().get();
 
-                        buffer[index as usize] = blue | (green << 8) | (red << 16);
+                    for y in 0..height {
+                        println!("Scanlines remaining: {}", height - y);
+                        for x in 0..width {
+                            let index = y * width + x;
+
+                            let r = x as f64 / (width as f64 - 1.0);
+                            let g = y as f64 / (height as f64 - 1.0);
+                            let b = 0.0;
+
+                            let red = (r * 255.999) as u32;
+                            let green = (g * 255.99) as u32;
+                            let blue = (b * 255.99) as u32;
+
+                            buffer[index as usize] = blue | (green << 8) | (red << 16);
+                        }
                     }
+
+                    println!("Done");
 
                     buffer.present().unwrap();
                 }
