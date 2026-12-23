@@ -4,6 +4,7 @@ use crate::app::App;
 pub mod app;
 pub mod vec3;
 pub mod color;
+pub mod ray;
 
 fn main() {
     let Ok(mut event_loop) = EventLoop::new() else { return };
