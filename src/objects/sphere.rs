@@ -39,12 +39,17 @@ impl Hittable for Sphere {
 
         let t = root;
         let point = r.at(t);
-        let normal = (point - self.center) / self.radius;
 
-        Some(HitRecord {
+        let mut record = HitRecord {
             point,
-            normal,
+            normal: Vec3::ZERO,
             t,
-        })
+            front_face: false,
+        };
+
+        let normal = (point - self.center) / self.radius;
+        record.set_face_normal(r, normal);
+
+        Some(record)
     }
 }
