@@ -1,4 +1,6 @@
 use crate::color::Color;
+use crate::objects::Hittable;
+use crate::objects::sphere::Sphere;
 use crate::ray::Ray;
 use crate::vec3::{Point, Vec3};
 
@@ -40,7 +42,9 @@ pub fn scanline(buffer: &mut [u32], width: usize, height: usize ) {
             let ray_direction = pixel_center - camera_center;
 
             let ray = Ray::new(camera_center, ray_direction);
-            let pixel_color = ray_color(&ray);
+
+            let sphere = Sphere::new(Point::new(0.0, 0.0, -1.0), 0.5);
+            let pixel_color = ray_color(&ray, &sphere);
 
             buffer[index as usize] = pixel_color.write_color();
         }
@@ -50,10 +54,11 @@ pub fn scanline(buffer: &mut [u32], width: usize, height: usize ) {
 
 }
 
-pub fn ray_color(ray: &Ray) -> Color {
-    let t = hit_sphere(&Point::new(0.0, 0.0, -1.0), 0.5, ray);
-    if t > 0.0 {
-        let n = (ray.at(t) - Vec3::new(0.0, 0.0, -1.0)).unit_vector();
+pub fn ray_color(ray: &Ray, hittable: &dyn Hittable) -> Color {
+    let record = hittable.hit(ray, f64::MIN, f64::MAX);
+
+    if let Some(hit) = record {
+        let n = (hit.point - Vec3::new(0.0, 0.0, -1.0)).unit_vector();
         return Color(0.5 * Vec3::new(n.x+ 1.0, n.y + 1.0, n.z + 1.0));
     }
 
@@ -61,20 +66,4 @@ pub fn ray_color(ray: &Ray) -> Color {
     let a = 0.5 * (unit_direction.y() + 1.0);
 
     Color( (1.0 - a) * Vec3::new(1.0, 1.0, 1.0) + a * Vec3::new(0.5, 0.7, 1.0) )
-}
-
-pub fn hit_sphere(center: &Vec3, radius: f64, ray: &Ray) -> f64 {
-    let oc = *center - ray.origin();
-
-    let a = &ray.direction().length_squared();
-    let h = Vec3::dot(&ray.direction(), &oc);
-    let c = &oc.length_squared() - radius * radius;
-
-    let discriminant = h * h - a * c;
-
-    if discriminant < 0.0 {
-        -1.0
-    } else {
-        (h - discriminant.sqrt() ) / a
-    }
 }
