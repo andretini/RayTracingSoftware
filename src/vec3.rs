@@ -38,25 +38,11 @@ impl Vec3 {
     }
 
     #[inline]
-    pub fn dot_2(u: &Self, v: &Self) -> f64 {
-        u.x * v.x + u.y * v.y + u.z * v.z
-    }
-
-    #[inline]
     pub fn cross(&self, v: &Self) -> Self {
         Self {
             x: self.y * v.z - self.z * v.y,
             y: self.z * v.x - self.x * v.z,
             z: self.x * v.y - self.y * v.x,
-        }
-    }
-
-    #[inline]
-    pub fn cross_3(u: &Self, v: &Self) -> Self {
-        Self {
-            x: u.y * v.z - u.z * v.y,
-            y: u.z * v.x - u.x * v.z,
-            z: u.x * v.y - u.y * v.x,
         }
     }
 
