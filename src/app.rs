@@ -7,6 +7,7 @@ use winit::event_loop::{ActiveEventLoop, EventLoop, OwnedDisplayHandle};
 use winit::keyboard::{Key, KeyCode, NamedKey, PhysicalKey};
 use winit::window::{Window, WindowAttributes, WindowId};
 use crate::color::Color;
+use crate::scanline::scanline;
 
 pub struct State {
     window: Arc<Window>,
@@ -68,24 +69,7 @@ impl ApplicationHandler for App {
                 if let Ok(mut buffer) = state.surface.buffer_mut() {
                     let width = buffer.width().get();
                     let height = buffer.height().get();
-
-                    for y in 0..height {
-                        println!("Scanlines remaining: {}", height - y);
-                        for x in 0..width {
-                            let index = y * width + x;
-
-                            let pixel_color = Color::new(
-                                x as f64 / (width as f64 - 1.0),
-                                y as f64 / (height as f64 - 1.0),
-                                0.0
-                            );
-
-                            buffer[index as usize] = pixel_color.write_color();
-                        }
-                    }
-
-                    println!("Done");
-
+                    scanline(buffer.as_mut() , width as usize, height as usize );
                     buffer.present().unwrap();
                 }
             }

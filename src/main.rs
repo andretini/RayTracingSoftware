@@ -5,6 +5,7 @@ pub mod app;
 pub mod vec3;
 pub mod color;
 pub mod ray;
+pub mod scanline;
 
 fn main() {
     let Ok(mut event_loop) = EventLoop::new() else { return };
