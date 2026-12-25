@@ -1,5 +1,6 @@
 use crate::color::Color;
 use crate::objects::Hittable;
+use crate::objects::list::HittableList;
 use crate::objects::sphere::Sphere;
 use crate::ray::Ray;
 use crate::vec3::{Point, Vec3};
@@ -43,10 +44,14 @@ pub fn scanline(buffer: &mut [u32], width: usize, height: usize ) {
 
             let ray = Ray::new(camera_center, ray_direction);
 
-            let sphere = Sphere::new(Point::new(0.0, 0.0, -1.0), 0.5);
-            let pixel_color = ray_color(&ray, &sphere);
+            let mut world = HittableList::new();
 
-            buffer[index as usize] = pixel_color.write_color();
+            world.add(Sphere::new(Point::new(0.0, 0.0, -1.0), 0.5));
+            world.add(Sphere::new(Point::new(0.0, -100.5, -1.0), 100.0));
+
+            let pixel_color = ray_color(&ray, &world);
+
+            buffer[index] = pixel_color.write_color();
         }
     }
 
@@ -54,12 +59,11 @@ pub fn scanline(buffer: &mut [u32], width: usize, height: usize ) {
 
 }
 
-pub fn ray_color(ray: &Ray, hittable: &dyn Hittable) -> Color {
-    let record = hittable.hit(ray, f64::MIN, f64::MAX);
+pub fn ray_color(ray: &Ray, hittable: &HittableList) -> Color {
+    let record = hittable.hit(ray, 0.0, f64::MAX);
 
     if let Some(hit) = record {
-        let n = (hit.point - Vec3::new(0.0, 0.0, -1.0)).unit_vector();
-        return Color(0.5 * Vec3::new(n.x+ 1.0, n.y + 1.0, n.z + 1.0));
+        return Color(0.5 * (hit.normal + Vec3::new(1.0, 1.0, 1.0)));
     }
 
     let unit_direction = ray.direction().unit_vector();

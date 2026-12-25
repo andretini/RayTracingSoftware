@@ -1,4 +1,5 @@
 pub mod sphere;
+pub mod list;
 
 use crate::ray::Ray;
 use crate::vec3::{Point, Vec3};
@@ -16,8 +17,6 @@ impl HitRecord {
         self.normal = if self.front_face { outward_normal } else { -outward_normal };
     }
 }
-
-
 
 pub trait Hittable {
     fn hit(&self, r: &Ray, t_min: f64, t_max: f64) -> Option<HitRecord>;

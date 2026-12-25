@@ -7,6 +7,5 @@ edition = "2024"
 winit = "0.30.13"
 softbuffer = "0.4.8"
 
-shrimp_core = { path = "../ShrimpUI/crates/shrimp_core" }
-shrimp_vello_cpu = { path = "../ShrimpUI/crates/shrimp_vello_cpu" }
-shrimp_winit = { path = "../ShrimpUI/crates/shrimp_winit" }
+shrimp_core = { git = "https://github.com/andretini/ShrimpUI" }
+shrimp_winit = { git = "https://github.com/andretini/ShrimpUI" }
