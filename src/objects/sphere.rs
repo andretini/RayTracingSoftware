@@ -1,3 +1,4 @@
+use crate::interval::Interval;
 use crate::objects::{HitRecord, Hittable};
 use crate::ray::Ray;
 use crate::vec3::Vec3;
@@ -14,7 +15,7 @@ impl Sphere {
 }
 
 impl Hittable for Sphere {
-    fn hit(&self, r: &Ray, t_min: f64, t_max: f64) -> Option<HitRecord> {
+    fn hit(&self, r: &Ray, interval: Interval) -> Option<HitRecord> {
         let oc = self.center - r.origin();
 
         let a = &r.direction().length_squared();
@@ -30,9 +31,9 @@ impl Hittable for Sphere {
         let sqrtd = discriminant.sqrt();
         let mut root = (h - sqrtd) / a;
 
-        if root <= t_min || t_max <= root {
+        if root <= interval.min || interval.max <= root {
             root = (h + sqrtd) / a;
-            if root <= t_min || t_max <= root {
+            if root <= interval.min || interval.max <= root {
                 return None;
             }
         }

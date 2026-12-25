@@ -1,4 +1,5 @@
 use crate::color::Color;
+use crate::interval::Interval;
 use crate::objects::Hittable;
 use crate::objects::list::HittableList;
 use crate::objects::sphere::Sphere;
@@ -60,7 +61,7 @@ pub fn scanline(buffer: &mut [u32], width: usize, height: usize ) {
 }
 
 pub fn ray_color(ray: &Ray, hittable: &HittableList) -> Color {
-    let record = hittable.hit(ray, 0.0, f64::MAX);
+    let record = hittable.hit(ray, Interval::new(0.0, f64::MAX));
 
     if let Some(hit) = record {
         return Color(0.5 * (hit.normal + Vec3::new(1.0, 1.0, 1.0)));

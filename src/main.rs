@@ -8,6 +8,7 @@ pub mod ray;
 pub mod scanline;
 pub mod objects;
 pub mod constants;
+pub mod interval;
 
 fn main() {
     let Ok(mut event_loop) = EventLoop::new() else { return };
