@@ -1,7 +1,6 @@
 use crate::interval::Interval;
 use crate::objects::{HitRecord, Hittable};
 use crate::ray::Ray;
-use crate::vec3::Vec3;
 
 pub struct HittableList {
     pub objects: Vec<Box<dyn Hittable>>,
@@ -30,5 +29,11 @@ impl HittableList {
 
     pub fn add(&mut self, object: impl Hittable + 'static) {
         self.objects.push(Box::new(object));
+    }
+}
+
+impl Hittable for HittableList {
+    fn hit(&self, ray: &Ray, interval: Interval) -> Option<HitRecord> {
+        self.hit(ray, interval)
     }
 }

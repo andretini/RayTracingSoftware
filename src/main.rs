@@ -9,6 +9,7 @@ pub mod scanline;
 pub mod objects;
 pub mod constants;
 pub mod interval;
+pub mod camera;
 
 fn main() {
     let Ok(mut event_loop) = EventLoop::new() else { return };
