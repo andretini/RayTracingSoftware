@@ -1,3 +1,4 @@
+use crate::interval::Interval;
 use crate::vec3::Vec3;
 
 pub struct Color(pub Vec3);
@@ -22,9 +23,10 @@ impl Color {
         let g = self.0.y;
         let b = self.0.z;
 
-        let red = (255.999 * r) as u32;
-        let green = (255.999 * g) as u32;
-        let blue = (255.999 * b) as u32;
+        let interval = Interval::new(0.000, 0.999);
+        let red =   (256.0 * interval.clamp(r)) as u32;
+        let green = (256.0 * interval.clamp(g)) as u32;
+        let blue =  (256.0 * interval.clamp(b)) as u32;
 
         blue | (green << 8) | (red << 16)
     }

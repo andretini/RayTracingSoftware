@@ -1,3 +1,4 @@
+use rand::random;
 use crate::color::Color;
 use crate::interval::Interval;
 use crate::objects::Hittable;
@@ -18,6 +19,10 @@ pub struct Camera {
     pixel_delta_u: Vec3,
     pixel_delta_v: Vec3,
 
+    samples_per_pixel: u32,
+    pixel_samples_scale: f64, // Color scale factor for a sum of pixel samples
+
+    pub anti_alias: bool,
 }
 
 impl Camera {
@@ -49,19 +54,40 @@ impl Camera {
             focal_length,
             pixel00_loc,
             pixel_delta_u,
-            pixel_delta_v
+            pixel_delta_v,
+            samples_per_pixel: 3,
+            pixel_samples_scale: 1.0 / 3.0,
+            anti_alias: false,
         }
     }
+
+    pub fn set_samples_per_pixel(&mut self, samples_per_pixel: u32) {
+        self.samples_per_pixel = samples_per_pixel;
+        self.pixel_samples_scale = 1.0 / samples_per_pixel as f64;
+    }
+
     pub fn render(&self, world: &dyn Hittable, buffer: &mut [u32]) {
         for y in 0..self.height {
             println!("Scanlines remaining: {}", self.height - y);
             for x in 0..self.width {
                 let index = (y * self.width + x )as usize;
 
-                let pixel_center = self.pixel00_loc + (x as f64 * self.pixel_delta_u) + (y as f64 * self.pixel_delta_v);
-                let ray_direction = pixel_center - self.center;
-                let ray = Ray::new(self.center, ray_direction);
-                let pixel_color = Self::ray_color(&ray, world);
+                let mut pixel_color = Color::new(0.0, 0.0, 0.0);
+
+                if self.anti_alias {
+                    for _ in 0..self.samples_per_pixel {
+                        let ray = self.get_ray(x, y);
+                        pixel_color.0 += Self::ray_color(&ray, world).0
+                    }
+
+                    pixel_color.0 *= self.pixel_samples_scale;
+                }
+                else {
+                    let ray = self.get_ray(x, y);
+
+                    pixel_color = Self::ray_color(&ray, world)
+                }
+
 
                 buffer[index] = pixel_color.write_color();
             }
@@ -80,4 +106,22 @@ impl Camera {
 
         Color( (1.0 - a) * Vec3::new(1.0, 1.0, 1.0) + a * Vec3::new(0.5, 0.7, 1.0) )
     }
+
+    fn get_ray(&self, x: u32, y: u32) -> Ray {
+        let offset = if self.anti_alias { sample_square() } else { Vec3::ZERO };
+
+        let pixel_sample = self.pixel00_loc +
+            ((x as f64 + offset.x() ) * self.pixel_delta_u) +
+            ((y as f64 + offset.y()) * self.pixel_delta_v);
+
+        let ray_origin = self.center;
+        let ray_direction = pixel_sample - ray_origin;
+
+        Ray::new(ray_origin, ray_direction)
+    }
 }
+
+fn sample_square() -> Vec3 {
+    Vec3::new(random::<f64>() - 0.5, random::<f64>() - 0.5, 0.0)
+}
+

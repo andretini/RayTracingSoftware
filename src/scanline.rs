@@ -1,3 +1,4 @@
+use rand::random;
 use crate::camera::Camera;
 use crate::objects::list::HittableList;
 use crate::objects::sphere::Sphere;

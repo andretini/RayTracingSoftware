@@ -7,5 +7,7 @@ edition = "2024"
 winit = "0.30.13"
 softbuffer = "0.4.8"
 
+rand = "0.10.5"
+
 shrimp_core = { git = "https://github.com/andretini/ShrimpUI" }
 shrimp_winit = { git = "https://github.com/andretini/ShrimpUI" }
