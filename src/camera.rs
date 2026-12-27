@@ -121,8 +121,8 @@ impl Camera {
         let record = world.hit(ray, Interval::new(0.001, f64::MAX));
 
         if let Some(hit) = record {
-            let direction = Vec3::random_on_hemisphere(&hit.normal);
-            return Color(0.5 * Self::ray_color(&Ray::new(hit.point, direction), depth - 1, world).0 );
+            let direction = hit.normal + Vec3::random_unit_vector();
+            return Color(0.1 * Self::ray_color(&Ray::new(hit.point, direction), depth - 1, world).0 );
         }
 
         let unit_direction = ray.direction().unit_vector();

@@ -20,9 +20,9 @@ impl Color {
     }
     
     pub fn write_color(&self) -> u32{
-        let r = self.0.x;
-        let g = self.0.y;
-        let b = self.0.z;
+        let r = linear_to_gamma(self.0.x);
+        let g = linear_to_gamma(self.0.y);
+        let b = linear_to_gamma(self.0.z);
 
         let interval = Interval::new(0.000, 0.999);
         let red =   (256.0 * interval.clamp(r)) as u32;
@@ -30,5 +30,15 @@ impl Color {
         let blue =  (256.0 * interval.clamp(b)) as u32;
 
         blue | (green << 8) | (red << 16)
+    }
+}
+
+
+fn linear_to_gamma(c: f64) -> f64{
+    if c > 0.0 {
+        c.sqrt()
+    }
+    else {
+        0.0
     }
 }
