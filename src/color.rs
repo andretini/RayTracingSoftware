@@ -1,6 +1,7 @@
 use crate::interval::Interval;
 use crate::vec3::Vec3;
 
+#[derive(Copy, Clone)]
 pub struct Color(pub Vec3);
 
 impl Color {

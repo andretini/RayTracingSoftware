@@ -2,6 +2,7 @@ use softbuffer::{Buffer, Context, Surface};
 use std::num::NonZeroU32;
 use std::sync::Arc;
 use winit::application::ApplicationHandler;
+use winit::dpi::{PhysicalSize, Size};
 use winit::event::{KeyEvent, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, EventLoop, OwnedDisplayHandle};
 use winit::keyboard::{Key, KeyCode, NamedKey, PhysicalKey};
@@ -16,9 +17,11 @@ pub struct State {
 
 impl State {
     pub fn new(event_loop: &ActiveEventLoop) -> State {
+        let attributes = WindowAttributes::default().with_inner_size(PhysicalSize::new(1800, 1200));
+
         let window = Arc::new(
             event_loop
-                .create_window(WindowAttributes::default())
+                .create_window(attributes)
                 .expect("Failed to create window"),
         );
 

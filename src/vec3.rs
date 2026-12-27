@@ -50,6 +50,44 @@ impl Vec3 {
     pub fn unit_vector(self) -> Vec3 {
         self / self.length()
     }
+
+    #[inline]
+    pub fn random_unit_vector() -> Self {
+        loop {
+            let p = Self::random_range(-1.0,1.0);
+            let lensq = p.length_squared();
+            if lensq <= 1.0 && 1e-160 < lensq  { return p / lensq.sqrt(); }
+        }
+    }
+
+    #[inline]
+    pub fn random_on_hemisphere(normal: &Vec3) -> Self {
+        let on_unit_sphere = Self::random_unit_vector();
+
+        if on_unit_sphere.dot(normal) > 0.0 {
+            on_unit_sphere
+        }
+        else{
+            -on_unit_sphere
+        }
+    }
+
+
+    pub fn random() -> Self {
+        Self {
+            x: rand::random(),
+            y: rand::random(),
+            z: rand::random(),
+        }
+    }
+
+    pub fn random_range(min: f64, max: f64) -> Self {
+        Self {
+            x: rand::random_range(min..max),
+            y: rand::random_range(min..max),
+            z: rand::random_range(min..max),
+        }
+    }
 }
 
 
@@ -271,3 +309,4 @@ impl DivAssign<f64> for Vec3 {
         self.z /= rhs;
     }
 }
+

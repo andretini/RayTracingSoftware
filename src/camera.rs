@@ -11,6 +11,9 @@ pub struct Camera {
     pub width: u32,
     height: u32,
 
+    render_height: usize,
+    render_width: usize,
+
     center: Point,
 
     focal_length: f64,
@@ -20,13 +23,16 @@ pub struct Camera {
     pixel_delta_v: Vec3,
 
     samples_per_pixel: u32,
-    pixel_samples_scale: f64, // Color scale factor for a sum of pixel samples
 
     pub anti_alias: bool,
+
+    pub pixel_size: usize,
 }
 
 impl Camera {
-    pub fn new(width: u32, aspect_ratio: f64) -> Self {
+    pub fn new(width: u32, aspect_ratio: f64, pixel_size: usize) -> Self {
+        let pixel_size = pixel_size.max(1);
+
         let height = (width as f64 / aspect_ratio).max(1.0) as u32;
 
         let center = Vec3::ZERO;
@@ -39,8 +45,12 @@ impl Camera {
         let viewport_u = Vec3::new(viewport_width, 0.0, 0.0);
         let viewport_v = Vec3::new(0.0, -viewport_height, 0.0);
 
-        let pixel_delta_u = viewport_u / width as f64;
-        let pixel_delta_v = viewport_v / height as f64;
+
+        let render_width = (width as usize).div_ceil(pixel_size);
+        let render_height = (height as usize).div_ceil(pixel_size);
+
+        let pixel_delta_u = viewport_u / render_width as f64;
+        let pixel_delta_v = viewport_v / render_height as f64;
 
         // Calculate the location of the upper left pixel.
         let viewport_upper_left = center - Vec3::new(0.0, 0.0, focal_length) - viewport_u / 2.0 - viewport_v / 2.0;
@@ -50,46 +60,54 @@ impl Camera {
             aspect_ratio,
             width,
             height,
+            render_height,
+            render_width,
             center,
             focal_length,
             pixel00_loc,
             pixel_delta_u,
             pixel_delta_v,
-            samples_per_pixel: 3,
-            pixel_samples_scale: 1.0 / 3.0,
-            anti_alias: false,
+            samples_per_pixel: 4,
+            anti_alias: true,
+            pixel_size,
         }
     }
 
     pub fn set_samples_per_pixel(&mut self, samples_per_pixel: u32) {
         self.samples_per_pixel = samples_per_pixel;
-        self.pixel_samples_scale = 1.0 / samples_per_pixel as f64;
     }
 
     pub fn render(&self, world: &dyn Hittable, buffer: &mut [u32]) {
-        for y in 0..self.height {
-            println!("Scanlines remaining: {}", self.height - y);
-            for x in 0..self.width {
-                let index = (y * self.width + x )as usize;
-
+        for y in 0..self.render_height {
+            println!("Scanlines remaining: {}", self.render_height - y);
+            for x in 0..self.render_width {
                 let mut pixel_color = Color::new(0.0, 0.0, 0.0);
 
                 if self.anti_alias {
                     for _ in 0..self.samples_per_pixel {
-                        let ray = self.get_ray(x, y);
+                        let ray = self.get_ray(x as u32, y as u32);
                         pixel_color.0 += Self::ray_color(&ray, world).0
                     }
 
-                    pixel_color.0 *= self.pixel_samples_scale;
+                    pixel_color.0 *= 1.0 / self.samples_per_pixel as f64;
                 }
                 else {
-                    let ray = self.get_ray(x, y);
+                    let ray = self.get_ray(x as u32, y as u32);
 
                     pixel_color = Self::ray_color(&ray, world)
                 }
 
+                let color = pixel_color.write_color();
 
-                buffer[index] = pixel_color.write_color();
+                let x0 = x * self.pixel_size;
+                let y0 = y * self.pixel_size;
+                let x1 = (x0 + self.pixel_size).min(self.width as usize);
+                let y1 = (y0 + self.pixel_size).min(self.height as usize);
+
+                for dy in y0..y1 {
+                    let row = dy * self.width as usize;
+                    buffer[row + x0..row + x1].fill(color);
+                }
             }
         }
     }
@@ -98,7 +116,8 @@ impl Camera {
         let record = world.hit(ray, Interval::new(0.0, f64::MAX));
 
         if let Some(hit) = record {
-            return Color(0.5 * (hit.normal + Vec3::new(1.0, 1.0, 1.0)));
+            let direction = Vec3::random_on_hemisphere(&hit.normal);
+            return Color(0.5 * Self::ray_color(&Ray::new(hit.point, direction), world).0 );
         }
 
         let unit_direction = ray.direction().unit_vector();

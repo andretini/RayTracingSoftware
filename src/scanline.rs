@@ -6,7 +6,7 @@ use crate::vec3::Vec3;
 
 pub fn scanline(buffer: &mut [u32], width: usize, height: usize ) {
     let aspect_ratio = width as f64 / height as f64;
-    let mut camera = Camera::new(width as u32, aspect_ratio);
+    let mut camera = Camera::new(width as u32, aspect_ratio, 3);
 
     println!("image_width: {}, image_height: {}", width, height);
 
