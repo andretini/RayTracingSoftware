@@ -22,10 +22,10 @@ pub struct Camera {
     pixel_delta_u: Vec3,
     pixel_delta_v: Vec3,
 
+    max_depth: usize,
+
     samples_per_pixel: u32,
-
     pub anti_alias: bool,
-
     pub pixel_size: usize,
 }
 
@@ -67,7 +67,8 @@ impl Camera {
             pixel00_loc,
             pixel_delta_u,
             pixel_delta_v,
-            samples_per_pixel: 4,
+            max_depth: 3,
+            samples_per_pixel: 20,
             anti_alias: true,
             pixel_size,
         }
@@ -86,7 +87,7 @@ impl Camera {
                 if self.anti_alias {
                     for _ in 0..self.samples_per_pixel {
                         let ray = self.get_ray(x as u32, y as u32);
-                        pixel_color.0 += Self::ray_color(&ray, world).0
+                        pixel_color.0 += Self::ray_color(&ray, self.max_depth, world).0
                     }
 
                     pixel_color.0 *= 1.0 / self.samples_per_pixel as f64;
@@ -94,7 +95,7 @@ impl Camera {
                 else {
                     let ray = self.get_ray(x as u32, y as u32);
 
-                    pixel_color = Self::ray_color(&ray, world)
+                    pixel_color = Self::ray_color(&ray, self.max_depth, world)
                 }
 
                 let color = pixel_color.write_color();
@@ -112,12 +113,16 @@ impl Camera {
         }
     }
 
-    fn ray_color(ray: &Ray, world: &dyn Hittable) -> Color {
-        let record = world.hit(ray, Interval::new(0.0, f64::MAX));
+    fn ray_color(ray: &Ray, depth: usize, world: &dyn Hittable) -> Color {
+        if depth <= 0 {
+            return Color::new(0.0, 0.0, 0.0);
+        }
+
+        let record = world.hit(ray, Interval::new(0.001, f64::MAX));
 
         if let Some(hit) = record {
             let direction = Vec3::random_on_hemisphere(&hit.normal);
-            return Color(0.5 * Self::ray_color(&Ray::new(hit.point, direction), world).0 );
+            return Color(0.5 * Self::ray_color(&Ray::new(hit.point, direction), depth - 1, world).0 );
         }
 
         let unit_direction = ray.direction().unit_vector();
