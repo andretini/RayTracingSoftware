@@ -10,6 +10,7 @@ pub mod objects;
 pub mod constants;
 pub mod interval;
 pub mod camera;
+pub mod ui;
 
 fn main() {
     let Ok(mut event_loop) = EventLoop::new() else { return };

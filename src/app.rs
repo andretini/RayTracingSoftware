@@ -1,3 +1,9 @@
+use crate::scanline::scanline;
+use shrimp_core::common::color::Color;
+use shrimp_core::ui::layouts::flexible::FlexDirection;
+use shrimp_core::ui::widgets::box_widget::BoxWidget;
+use shrimp_core::ui::widgets::{CustomWidget, WidgetNode, Widgets};
+use shrimp_winit_vello_cpu::ShrimpUI;
 use softbuffer::{Buffer, Context, Surface};
 use std::num::NonZeroU32;
 use std::sync::Arc;
@@ -7,12 +13,12 @@ use winit::event::{KeyEvent, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, EventLoop, OwnedDisplayHandle};
 use winit::keyboard::{Key, KeyCode, NamedKey, PhysicalKey};
 use winit::window::{Window, WindowAttributes, WindowId};
-use crate::color::Color;
-use crate::scanline::scanline;
+use crate::ui::ui;
 
 pub struct State {
     window: Arc<Window>,
     surface: Surface<OwnedDisplayHandle, Arc<Window>>,
+    shrimp_ui: ShrimpUI,
 }
 
 impl State {
@@ -25,10 +31,34 @@ impl State {
                 .expect("Failed to create window"),
         );
 
-        let context = Context::new(event_loop.owned_display_handle()).expect("Failed to create context");
+        let context =
+            Context::new(event_loop.owned_display_handle()).expect("Failed to create context");
         let surface = Surface::new(&context, window.clone()).expect("Failed to create surface");
+        let mut shrimp_ui = ShrimpUI::new();
 
-        State { window, surface }
+        let root = shrimp_ui
+            .shrimp_engine
+            .set_root(WidgetNode {
+                widget: Widgets::Box(
+                    BoxWidget::new()
+                        .size(1800.0, 1200.0)
+                        .color(Color::TRANSPARENT)
+                        .direction(FlexDirection::Row),
+                ),
+                span: None,
+                parent_data: Default::default(),
+            })
+            .expect("Root defined here");
+
+        ui(&mut shrimp_ui.shrimp_engine.get_widget_ctx(root, None, None));
+
+        shrimp_ui.resize(1800, 1200);
+
+        State {
+            window,
+            surface,
+            shrimp_ui,
+        }
     }
 }
 pub struct App {
@@ -52,7 +82,15 @@ impl ApplicationHandler for App {
         window_id: WindowId,
         event: WindowEvent,
     ) {
-        let Some(state) = &mut self.state else { return };
+        let Some(state) = &mut self.state else {
+            event_loop.exit();
+            return;
+        };
+
+        state.shrimp_ui.handle_event(&event);
+        if state.shrimp_ui.shrimp_engine.input_state.has_input() {
+            state.window.request_redraw();
+        }
 
         match event {
             WindowEvent::CloseRequested => event_loop.exit(),
@@ -72,7 +110,10 @@ impl ApplicationHandler for App {
                 if let Ok(mut buffer) = state.surface.buffer_mut() {
                     let width = buffer.width().get();
                     let height = buffer.height().get();
-                    scanline(buffer.as_mut() , width as usize, height as usize );
+
+                    scanline(buffer.as_mut(), width as usize, height as usize);
+                    state.shrimp_ui.render(buffer.as_mut());
+
                     buffer.present().unwrap();
                 }
             }
@@ -84,6 +125,8 @@ impl ApplicationHandler for App {
                         .surface
                         .resize(width, height)
                         .expect("failed to resize");
+
+                    state.shrimp_ui.resize(width.get(), height.get())
                 }
             }
             _ => {}

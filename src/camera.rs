@@ -68,7 +68,7 @@ impl Camera {
             pixel_delta_u,
             pixel_delta_v,
             max_depth: 3,
-            samples_per_pixel: 20,
+            samples_per_pixel: 4,
             anti_alias: true,
             pixel_size,
         }
