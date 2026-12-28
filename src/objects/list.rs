@@ -30,8 +30,11 @@ impl HittableList {
     pub fn add(&mut self, object: impl Hittable + 'static) {
         self.objects.push(Box::new(object));
     }
-}
 
+    pub fn add_boxed(&mut self, object: Box<dyn Hittable>) {
+        self.objects.push(object);
+    }
+}
 impl Hittable for HittableList {
     fn hit(&self, ray: &Ray, interval: Interval) -> Option<HitRecord> {
         self.hit(ray, interval)

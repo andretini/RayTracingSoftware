@@ -1,10 +1,9 @@
-use crate::scanline::scanline;
 use shrimp_core::common::color::Color;
 use shrimp_core::ui::layouts::flexible::FlexDirection;
 use shrimp_core::ui::widgets::box_widget::BoxWidget;
-use shrimp_core::ui::widgets::{CustomWidget, WidgetNode, Widgets};
+use shrimp_core::ui::widgets::{WidgetNode, Widgets};
 use shrimp_winit_vello_cpu::ShrimpUI;
-use softbuffer::{Buffer, Context, Surface};
+use softbuffer::{Context, Surface};
 use std::num::NonZeroU32;
 use std::sync::Arc;
 use winit::application::ApplicationHandler;
@@ -13,11 +12,16 @@ use winit::event::{KeyEvent, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, EventLoop, OwnedDisplayHandle};
 use winit::keyboard::{Key, KeyCode, NamedKey, PhysicalKey};
 use winit::window::{Window, WindowAttributes, WindowId};
+use crate::objects::sphere::Sphere;
+use crate::raytracer::RayTracer;
 use crate::ui::ui;
+use crate::vec3::Vec3;
 
 pub struct State {
     window: Arc<Window>,
     surface: Surface<OwnedDisplayHandle, Arc<Window>>,
+
+    tracer: RayTracer,
     shrimp_ui: ShrimpUI,
 }
 
@@ -36,6 +40,9 @@ impl State {
         let surface = Surface::new(&context, window.clone()).expect("Failed to create surface");
         let mut shrimp_ui = ShrimpUI::new();
 
+        let roboto = include_bytes!("./assets/fonts/roboto/static/Roboto-Regular.ttf");
+        shrimp_ui.shrimp_engine.font_manager.add_font_with_name("roboto", roboto.to_vec(), 0);
+
         let root = shrimp_ui
             .shrimp_engine
             .set_root(WidgetNode {
@@ -50,7 +57,12 @@ impl State {
             })
             .expect("Root defined here");
 
-        ui(&mut shrimp_ui.shrimp_engine.get_widget_ctx(root, None, None));
+        let mut tracer = RayTracer::new(1800.0/1200.0, 1800);
+
+        tracer.world.add(Sphere::new(Vec3::new(0.0, 0.0, -1.0), 0.5));
+        tracer.world.add(Sphere::new(Vec3::new(0.0, -100.5, -1.0), 100.0));
+
+        ui(&mut shrimp_ui.shrimp_engine.get_widget_ctx(root, None, None), tracer.commands.clone());
 
         shrimp_ui.resize(1800, 1200);
 
@@ -58,6 +70,7 @@ impl State {
             window,
             surface,
             shrimp_ui,
+            tracer,
         }
     }
 }
@@ -108,10 +121,11 @@ impl ApplicationHandler for App {
             }
             WindowEvent::RedrawRequested => {
                 if let Ok(mut buffer) = state.surface.buffer_mut() {
-                    let width = buffer.width().get();
-                    let height = buffer.height().get();
 
-                    scanline(buffer.as_mut(), width as usize, height as usize);
+                    state.shrimp_ui.shrimp_engine.update_frame();
+                    state.tracer.process_commands();
+
+                    state.tracer.render(buffer.as_mut());
                     state.shrimp_ui.render(buffer.as_mut());
 
                     buffer.present().unwrap();
