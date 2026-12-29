@@ -6,6 +6,7 @@ use shrimp_winit_vello_cpu::ShrimpUI;
 use softbuffer::{Context, Surface};
 use std::num::NonZeroU32;
 use std::sync::Arc;
+use shrimp_core::ui::widgets::section_widget::SectionWidget;
 use winit::application::ApplicationHandler;
 use winit::dpi::{PhysicalSize, Size};
 use winit::event::{KeyEvent, WindowEvent};
@@ -20,6 +21,10 @@ use crate::vec3::Vec3;
 pub struct State {
     window: Arc<Window>,
     surface: Surface<OwnedDisplayHandle, Arc<Window>>,
+
+    tracer_image: Vec<u32>,
+    tracer_size: (u32, u32),
+    tracer_dirty: bool,
 
     tracer: RayTracer,
     shrimp_ui: ShrimpUI,
@@ -46,12 +51,7 @@ impl State {
         let root = shrimp_ui
             .shrimp_engine
             .set_root(WidgetNode {
-                widget: Widgets::Box(
-                    BoxWidget::new()
-                        .size(1800.0, 1200.0)
-                        .color(Color::TRANSPARENT)
-                        .direction(FlexDirection::Row),
-                ),
+                widget: Widgets::Section(SectionWidget::new().size(1800.0, 1200.0).direction(FlexDirection::Row)),
                 span: None,
                 parent_data: Default::default(),
             })
@@ -71,6 +71,9 @@ impl State {
             surface,
             shrimp_ui,
             tracer,
+            tracer_image: Vec::new(),
+            tracer_size: (1800, 1200),
+            tracer_dirty: false,
         }
     }
 }
@@ -121,11 +124,28 @@ impl ApplicationHandler for App {
             }
             WindowEvent::RedrawRequested => {
                 if let Ok(mut buffer) = state.surface.buffer_mut() {
+                    let width = buffer.width().get();
+                    let height = buffer.height().get();
+                    let len = (width as usize) * (height as usize);
 
                     state.shrimp_ui.shrimp_engine.update_frame();
-                    state.tracer.process_commands();
+                    if state.tracer.process_commands() {
+                        state.tracer_dirty = true;
+                    }
 
-                    state.tracer.render(buffer.as_mut());
+                    if state.tracer_size != (width, height) || state.tracer_image.len() != len {
+                        state.tracer.resize(width, height);
+                        state.tracer_image.resize(len, 0);
+                        state.tracer_size = (width, height);
+                        state.tracer_dirty = true;
+                    }
+
+                    if state.tracer_dirty {
+                        state.tracer.render(&mut state.tracer_image);
+                        state.tracer_dirty = false;
+                    }
+
+                    buffer.copy_from_slice(&state.tracer_image);
                     state.shrimp_ui.render(buffer.as_mut());
 
                     buffer.present().unwrap();
@@ -135,12 +155,10 @@ impl ApplicationHandler for App {
                 if let (Some(width), Some(height)) =
                     (NonZeroU32::new(size.width), NonZeroU32::new(size.height))
                 {
-                    state
-                        .surface
-                        .resize(width, height)
-                        .expect("failed to resize");
-
-                    state.shrimp_ui.resize(width.get(), height.get())
+                    state.surface.resize(width, height).expect("failed to resize");
+                    state.shrimp_ui.resize(width.get(), height.get());
+                    state.tracer_dirty = true;
+                    state.window.request_redraw();
                 }
             }
             _ => {}

@@ -1457,12 +1457,12 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 [[package]]
 name = "shrimp_core"
 version = "0.0.0"
-source = "git+https://github.com/andretini/ShrimpUI#37aed6cd45955de232ce5274589cf00b7be19c66"
+source = "git+https://github.com/andretini/ShrimpUI#964da2f88e21e638baafa8a710e9d44fc40d8f99"
 
 [[package]]
 name = "shrimp_vello_cpu"
 version = "0.0.0"
-source = "git+https://github.com/andretini/ShrimpUI#37aed6cd45955de232ce5274589cf00b7be19c66"
+source = "git+https://github.com/andretini/ShrimpUI#964da2f88e21e638baafa8a710e9d44fc40d8f99"
 dependencies = [
  "glifo",
  "shrimp_core",
@@ -1473,7 +1473,7 @@ dependencies = [
 [[package]]
 name = "shrimp_winit"
 version = "0.0.0"
-source = "git+https://github.com/andretini/ShrimpUI#37aed6cd45955de232ce5274589cf00b7be19c66"
+source = "git+https://github.com/andretini/ShrimpUI#964da2f88e21e638baafa8a710e9d44fc40d8f99"
 dependencies = [
  "shrimp_core",
  "winit",
@@ -1482,7 +1482,7 @@ dependencies = [
 [[package]]
 name = "shrimp_winit_vello_cpu"
 version = "0.0.0"
-source = "git+https://github.com/andretini/ShrimpUI#37aed6cd45955de232ce5274589cf00b7be19c66"
+source = "git+https://github.com/andretini/ShrimpUI#964da2f88e21e638baafa8a710e9d44fc40d8f99"
 dependencies = [
  "shrimp_core",
  "shrimp_vello_cpu",

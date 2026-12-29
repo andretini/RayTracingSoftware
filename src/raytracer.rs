@@ -27,14 +27,19 @@ impl RayTracer {
         self.camera.resize(width, height);
     }
 
-    pub fn process_commands(&mut self) {
+    pub fn process_commands(&mut self) -> bool {
+        let mut dirty = false;
+
         for command in self.commands.take() {
             match command {
                 RayTracerCommand::AddObject { object } => {
                     self.world.add_boxed(object);
+                    dirty = true;
                 }
             }
         }
+
+        dirty
     }
 }
 
